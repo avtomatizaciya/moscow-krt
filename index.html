@@ -31,13 +31,13 @@
   </form>
 </main>
 <section id="workspace" hidden>
-  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="map" type="button">Карта КРТ</button><button class="tab" data-page="winners" type="button">Победители торгов</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 13.12 23:27</span><button id="lock" type="button">Закрыть доступ</button></div>
+  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="map" type="button">Карта КРТ</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 17.12 09:48</span><button id="lock" type="button">Закрыть доступ</button></div>
   <div id="waitView" role="status" hidden style="position:absolute;inset:30% 5% auto;text-align:center;padding:16px;background:white;border-radius:12px;z-index:3"><span id="waitText"></span> <button type="button" id="retryView">Повторить</button></div>
   <iframe id="view" title="Карта КРТ Москвы" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </section>
 <script>
 "use strict";
-const envelope = {"iterations":600000,"slots":[{"salt":"AkUbglg190BtgPI0I+FxTw==","nonce":"8FJOP62071uXcDHl","wrapped":"DmyMlBRH85pLgSXSaLyYaS6qMoYlplYl85neA3liw3RgMMDgBU8ff6ZaAzXI0jTi"},{"salt":"nkS30EdmFchfTyDx8eKC6Q==","nonce":"E5B8gDHtC9oGKByC","wrapped":"YgNkSeKHPcih/LEXQ4G08Wi7p0abmPbXwiB56poBnINdNyfevZ8YDUDjVcB5x/H5"}],"nonce":"vEvwepxi92OuOM70","ciphertext":"yUW5loGLNHiYBeH/vpd44VcF+n2fBlcO7wsYOnLTvp8IOQmrK/f4yZ44k0vBx/zE9uT8vdxTsL4Bgsn5NnD5uCKz/UKTQcyjocRjPeFki33cxzYX7VleeRp1j6PDZDvFzCrSITKHu35s1IeGkDgBzYick1DVGnxORtmTcj4gphNz+zU7u4OobI28nuZLJ5qG6S175U+hON6DpQAgN800RqpF5A=="};
+const envelope = {"iterations":600000,"slots":[{"salt":"sX0ikVgeCaBJNLyRpikVQg==","nonce":"W7c11JRCpC41wd99","wrapped":"MVVW0rfl5wyeh/1jvk51kNdl8/CpHgv685DNX2biNfjzGXBlbKLdTngoXGgxhAFq"},{"salt":"DrgXJMDhvlyB8Qy2UceqHA==","nonce":"pRR5fAYbtogi6p+w","wrapped":"qkpCXxfkcmw/WqgRnRfRv6gXfUC1mJ+bUbD7qFcha3clKFRqmIU6nlc+ICFpKQFi"}],"nonce":"B7seDbQr0idz3e/Z","ciphertext":"NgilW8i+PWw/Ahb3adDpGxaLcEQMXZqGtGHblF1ccqdFeHYMm/J+EcA5kP+vbP7iqvf5/uH8aPnIKMka2z8s9ktUIIkJ8UgwoM2Z172p1dBR2MYbJ73H9DzAua7HL6ho1GWEc7QgUJvrh8TsmUdKSQRf1CJkruaSjzMwefodx3Rfmo8XhTpfPmpt3v38asQ1Npym2OmaTEaN2zmmcCXbuTxr+DbpfYu10GHMh00E8e+Wle2y6DZgM4ybOSGrPyhqwkSIxwNfNLzHSw=="};
 const byId = id => document.getElementById(id);
 function decode(value){
   const out=new Uint8Array((value.length/4)*3-(value.endsWith("==")?2:value.endsWith("=")?1:0));
@@ -103,15 +103,15 @@ async function show(page) {
   document.querySelectorAll(".tab").forEach(tab => tab.setAttribute("aria-current", (tab.dataset.page === page || (page === "dossier" && tab.dataset.page === "map")) ? "page" : "false"));
   const version = ++pageVersion;
   const frame=byId('view');
-  if(page==='winners'){
-    byId('waitText').textContent="Загружаем торги и контакты…";
+  if(page==='winners'||page==='objects'){
+    byId('waitText').textContent=page==='objects'?"Загружаем объекты…":"Загружаем торги и контакты…";
     byId('retryView').hidden=true;
     byId('waitView').hidden=false;
     waitTimer=setTimeout(retryMessage,20000);
     try{
       frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads');
       frame.removeAttribute('src');
-      const stream=pages.files?await tabStream('winners'):new Blob([decode(pages.winnersGzip)]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const stream=pages.files?await tabStream(page):new Blob([decode(pages[page+'Gzip'])]).stream().pipeThrough(new DecompressionStream('gzip'));
       const blob=await new Response(stream,{headers:{'Content-Type':'text/html;charset=utf-8'}}).blob();
       if(version!==pageVersion||!pages)return;
       winUrl=URL.createObjectURL(blob);
@@ -159,7 +159,7 @@ window.addEventListener("message", event => {
   if (pendingPage && event.data?.ready === pendingPage.version) {
     event.source.postMessage(pendingPage, "*");
     pendingPage = null;
-  } else if (event.data === "krt:map" || event.data === "krt:dossier" || event.data === "krt:winners") {
+  } else if (event.data === "krt:map" || event.data === "krt:dossier" || event.data === "krt:winners" || event.data === "krt:objects") {
     show(event.data.slice(4));
   }
 });
@@ -175,7 +175,7 @@ async function openWithKey(rawKey) {
   let saved = "";
   saved = Keep.get("krt-page") || "";
   const wanted = location.hash.slice(1) || saved;
-  show(["dossier", "winners"].includes(wanted) ? wanted : "map");
+  show(["dossier", "winners", "objects"].includes(wanted) ? wanted : "map");
 }
 
 (async () => {
