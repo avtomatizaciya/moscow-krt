@@ -31,13 +31,13 @@
   </form>
 </main>
 <section id="workspace" hidden>
-  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="map" type="button">Карта КРТ</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 17.12 11:25</span><button id="lock" type="button">Закрыть доступ</button></div>
+  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="map" type="button">Карта КРТ</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 17.12 15:28</span><button id="lock" type="button">Закрыть доступ</button></div>
   <div id="waitView" role="status" hidden style="position:absolute;inset:30% 5% auto;text-align:center;padding:16px;background:white;border-radius:12px;z-index:3"><span id="waitText"></span> <button type="button" id="retryView">Повторить</button></div>
   <iframe id="view" title="Карта КРТ Москвы" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </section>
 <script>
 "use strict";
-const envelope = {"iterations":600000,"slots":[{"salt":"ebOUloI8a/ZrGtK2CzZSZQ==","nonce":"b5EHUiPJq82Yw9RS","wrapped":"uyu+gRKk1ntVCiYvnfO6IgR3hxO/LiyvUfIpBcr1c3fxNOfrB8U1CZ1qqe6EwQ8l"},{"salt":"swx3FBFHep8orNzk0cm+9Q==","nonce":"rcshSdimqPImZ3we","wrapped":"06QwrHUQdq8zJhfzt4hV5Bq6cdDMaBvsslIblNkusUSjlxlPnSddF1g5iDIblc4U"}],"nonce":"xeh7KfsRdqIXbKqt","ciphertext":"aU28dvF7LnnR/fUnKAzuEg+QNAu8Wh2ewT/exx1aQIBHonVbFEqAt71PnjT2LWlLY86f7gTu/V/KEnZkTIbfMn57KOidZOWNo6UzFRm8bOSp2pt/YOpIvJYIXcJixdpmkq7hFHrt3Ca/tHefKiHg6w2anB1PM03fQpZfRaDlJfp6+iDRveZzu5BkmjW/TjfzuYxSSwbfz7z3eeTkbqtzGtHn5VlQcm5Pvb7mfLXwOS1TFsARvp+SbCl5Y10qcvMfuRuX/2jnv4s="};
+const envelope = {"iterations":600000,"slots":[{"salt":"OCDoUB4NdZq/C07KtMFEAg==","nonce":"aViuRhCiwOxZ/7Gt","wrapped":"I6T6B85eV/g7yOx8T4uyaoFs1g6rkHo1A0lpA2pwPHUvmnS1Lwz1tCwznckTKgNw"},{"salt":"DXTzfIJaI4sHYO4WqdzJ7A==","nonce":"0ABySfM8En8AVvw/","wrapped":"ZUQg47mtHmKFq5xNRyb950COqA6+jxDDPgdUCnRBUsgcgKbPI9vdlFottnAPIH+N"}],"nonce":"Pb9dwLbnbXyEwezj","ciphertext":"4F5j8m9e/2UyjrGHAFvUeubvvtPuC/GBzbPzFwE+QE1Bk6I2VDcLhVXSlX+I/bhplQZqNzcR45y584iZNXZjLpXomabL1rg+/i1bzZsDNEW7lAwgAbomdPBOrlyQGce2rJavayz8y9n8hyd9LKRuIQLRY3WUErjHykONMrC7i+NczKP/kRjh5NkB2v2XKxqaiI7I/lHgo5ICVxB9aDm+k5qE0h5C7qC3Z3rDSLMxRO89Ljk2iWeGI9kwp1QxK2qhhlQLKHqyBj+dSLzK"};
 const byId = id => document.getElementById(id);
 function decode(value){
   const out=new Uint8Array((value.length/4)*3-(value.endsWith("==")?2:value.endsWith("=")?1:0));
