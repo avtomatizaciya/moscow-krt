@@ -31,13 +31,13 @@
   </form>
 </main>
 <section id="workspace" hidden>
-  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="map" type="button">Карта КРТ</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 18.12 08:14</span><button id="lock" type="button">Закрыть доступ</button></div>
+  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="map" type="button">Карта КРТ</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 18.12 20:06</span><button id="lock" type="button">Закрыть доступ</button></div>
   <div id="waitView" role="status" hidden style="position:absolute;inset:30% 5% auto;text-align:center;padding:16px;background:white;border-radius:12px;z-index:3"><span id="waitText"></span> <button type="button" id="retryView">Повторить</button></div>
   <iframe id="view" title="Карта КРТ Москвы" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </section>
 <script>
 "use strict";
-const envelope = {"iterations":600000,"slots":[{"salt":"oyHItQTSdYGofC6nRRow4w==","nonce":"w/cpLlCSl4N9j1SE","wrapped":"yGBp3rOzpxNn/Vmm525g7UoOqtdM0zqhrpvZcRqRShHbukMsQ4DFvGVG2L84unlj"},{"salt":"oKlF6pk7H/j7E50eG3NbAw==","nonce":"SeryafgMBLqG/Wmz","wrapped":"Z3RV64l8BVnv4N7F5c10Ehn9rku3wsRLaYKV4oSUDwvAsVeeRSIoO4rUNkAWU0bO"}],"nonce":"JjOyQLvDZrCQlhW9","ciphertext":"GtDlPJmylfvdHnLZYTp0VLziaEteirGapulQdq7vaHect/2qC6hOirm+T5wKyiIr9BrWyx7ahgEp7XBJnkgLCRsMwbZUPTfa5xCV1u83jg4bUjSSmkz3MFFK/F08OdrlM0vUPUur8SeOaFgVoafGjFRiKm+CIGoRhwZyl9PNUO9Kgl1ChDHzdCl+m8OsDrPvpVzU1agjZssuW2TiL3dNmol+8ulMMvEZFZvLuG0i7UR8cTNDEaXoI71BdjscNqTyR5p70POz2+53I5hezg=="};
+const envelope = {"iterations":600000,"slots":[{"salt":"05bh4mmps1ntpZPapuVWpA==","nonce":"Ze0SPo+57BQH38PD","wrapped":"we7dYkL25P8lg2jyaDIAXv3QSaMsl+YCHhHPXpDTCwX3y6U5HUHsOwUZ0GhkXXyl"},{"salt":"Vmrl3emV4Fa9cO5+By81EQ==","nonce":"sKSeCCHVpdObFGc2","wrapped":"Jv2R70H0mXvHHkFSPrQRecFg+VnfovKYPqWfTmjrkK8zNgXPun2WbQip6mQg2MF/"}],"nonce":"1njGuK7jYdPdbgW7","ciphertext":"yGJxsShpy0IbUx2U3p8xw6RmEUDWHtC4ZbmYr3+LIxCQRO9pK3gBYgs2beGsDzxTjnQXAM4eNthTe/jVXsUnbpRlRBZgQLMh0KWhChDqin9W8ZyY52Nk9I0tdfagaxhMU05Kx37KdrIRnlbDx5/QuPlsYABlOND2HBY/ZbpzF5/DeuSO6B+HtG90hYxwGKS4+25DkFejnuwcMC/4qceI9OaIYew8HQREHa7ive1zQ7aSOHbADhex6NDxl4B0qBU2C/g3BfmbNdW7jXlVjPIxGPgocwaAO+Y2dhXazfIl0W3H04hBbzRQ+7vYEvvrKQwV"};
 const byId = id => document.getElementById(id);
 function decode(value){
   const out=new Uint8Array((value.length/4)*3-(value.endsWith("==")?2:value.endsWith("=")?1:0));
@@ -82,6 +82,20 @@ async function tabStream(tab){
   if(!response.ok)throw Error("File not loaded");
   const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:decode(info.iv),additionalData:new TextEncoder().encode(tab)},key,await response.arrayBuffer());
   return new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));
+}
+let photosPromise=null;
+function loadPhotos(){
+  // Фото карты грузятся в фоне отдельным файлом и не мешают открытию вкладок (свой запрос, без общего request).
+  if(!photosPromise)photosPromise=(async()=>{
+    if(pages.photos)return JSON.parse(pages.photos);
+    const info=pages.files?.photos;
+    if(!info||!/^krt-[0-9a-f]{20}\.bin$/.test(info.file))return {};
+    const response=await fetch(new URL(info.file,location.href),{credentials:"omit",redirect:"error"});
+    if(!response.ok)throw Error("File not loaded");
+    const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:decode(info.iv),additionalData:new TextEncoder().encode("photos")},sessionKey,await response.arrayBuffer());
+    return await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  })().catch(()=>{photosPromise=null;return null});
+  return photosPromise;
 }
 function releaseView(){
  if(request)request.abort();request=null;
@@ -154,6 +168,11 @@ window.addEventListener("message", event => {
   if (event.data==="krt:winners-ready" && winUrl){
     clearTimeout(waitTimer);
     byId("waitView").hidden=true;
+    return;
+  }
+  if (event.data==="krt:need-photos"){
+    const target=event.source;
+    loadPhotos().then(photos=>{if(photos&&target)target.postMessage({krtPhotos:photos},"*")});
     return;
   }
   if (pendingPage && event.data?.ready === pendingPage.version) {
@@ -232,7 +251,7 @@ byId("unlock").addEventListener("submit", async event => {
 
 byId("lock").addEventListener("click", () => {
   Keep.del("krt-key"); Keep.del("krt-page");
-  pages = null;
+  pages = null; photosPromise = null;
   sessionKey=null;
   ++pageVersion;
   releaseView();
