@@ -126,7 +126,23 @@ async function show(page) {
       frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads');
       frame.removeAttribute('src');
       const stream=pages.files?await tabStream(page):new Blob([decode(pages[page+'Gzip'])]).stream().pipeThrough(new DecompressionStream('gzip'));
-      const blob=await new Response(stream,{headers:{'Content-Type':'text/html;charset=utf-8'}}).blob();
+      const body=await new Response(stream,{headers:{'Content-Type':'text/html;charset=utf-8'}}).blob();
+      // A sandboxed Blob cannot follow its own native # links. Route winner tiles in the loaded document.
+      const winnerTileBridge = '<script>(' + function(){
+        if(typeof set!=='function'||typeof render!=='function')return;
+        // The frame URL cannot change in this sandbox; navigation lives in this document.
+        set=patch=>{S={...S,...patch};render()};
+        document.addEventListener('click',event=>{
+          if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+          const link=event.target.closest('a.t[href^="#"]');
+          if(!link)return;
+          const route=new URLSearchParams(link.getAttribute('href').slice(1));
+          if(!/^q[1-8]$/.test(route.get('v')||''))return;
+          event.preventDefault();
+          set({...DEF,...Object.fromEntries(route)});
+        });
+      }.toString() + ')();<' + '/script>';
+      const blob=page==='winners'?new Blob([body,winnerTileBridge],{type:body.type}):body;
       if(version!==pageVersion||!pages)return;
       winUrl=URL.createObjectURL(blob);
       frame.src=winUrl;
