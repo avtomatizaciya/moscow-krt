@@ -131,7 +131,11 @@ async function show(page) {
       const winnerTileBridge = '<script>(' + function(){
         if(typeof set!=='function'||typeof render!=='function')return;
         // The frame URL cannot change in this sandbox; navigation lives in this document.
-        set=patch=>{S={...S,...patch};render()};
+        set=patch=>{
+          if(S.v==='w'&&patch.v===S.b&&patch.w==='')patch={...patch,b:'home'};
+          S={...S,...patch};
+          render();
+        };
         document.addEventListener('click',event=>{
           if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
           const link=event.target.closest('a.t[href^="#"]');
