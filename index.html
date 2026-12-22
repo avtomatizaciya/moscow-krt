@@ -31,13 +31,13 @@
   </form>
 </main>
 <section id="workspace" hidden>
-  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="map" type="button">Карта КРТ</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button><button class="tab" data-page="team" type="button">Оргштаб</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 21.12 08:06</span><button id="lock" type="button">Закрыть доступ</button></div>
+  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="map" type="button">Карта КРТ</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button><button class="tab" data-page="team" type="button">Оргштаб</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 22.12 08:13</span><button id="lock" type="button">Закрыть доступ</button></div>
   <div id="waitView" role="status" hidden style="position:absolute;inset:30% 5% auto;text-align:center;padding:16px;background:white;border-radius:12px;z-index:3"><span id="waitText"></span> <button type="button" id="retryView">Повторить</button></div>
   <iframe id="view" title="Карта КРТ Москвы" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </section>
 <script>
 "use strict";
-const envelope = {"iterations":600000,"slots":[{"salt":"8yXHZVn6g7fnI6JosMKi4w==","nonce":"pwuxkmtVwzd776kD","wrapped":"TUyu0grwzujDecNsKzG2LD1ssW2+yFwUfvdKM6cvdGubg957U1MDHpfqnaZ00lnq"},{"salt":"klhHuLlNILTG3HDmJksrVw==","nonce":"2lFSutKSszFZpcfs","wrapped":"j9/imGqhbNIASpisK1DJOlrgjSgYu1r9aLHza3mtIc7WZK2p6TCA/ROwxv7Proou"}],"nonce":"j6Yg0pFR94A/jlow","ciphertext":"FC3VSIVbLfStnE8gfIGOuvrrvBVFtkj9+SqQK+AfmVumoXtCDgggYSLEOUH++cKUhZhYWykKpsUeiTDhps4fnFmm4x170sFUaovJBGffLFWw0G2HkUEkaZu5+jhLwipQt5pSzna2tmXmFCC1ZxM9wyhTNbJQOobCjvbO71cKw1Y6U7X3w/IZYq7QSnfSzsbzI+5og2cHOv8cnkwOPU1O83dliT4TW7YEkl0a0lEot39mnkEtmnJVSXoNbhe5ht1fSkXLSy8p0HEtD97eWvCOZcOJOvckUSEVwD/P4+hcRkyiSXEob/HtXda3or4uEuWRVg0KSmcpijmyiBAsJlgrn3fUXb01tm/7pnUUKTYkyRH869o="};
+const envelope = {"iterations":600000,"slots":[{"salt":"WEnhUGHrFTyRuxUCY6DVTQ==","nonce":"OO6P+Z51br6Nj7Nm","wrapped":"+zrIdtamhVfMGL+hMql1AlI8XcmQaQ2ulgOx/9s2z+LCyt1fykGdIYcffZayHbPY"},{"salt":"rNzG9iTrvKo5GwbnpDLJ0g==","nonce":"u84NGRe2MwTB2OUR","wrapped":"lUYpJdei7iY1wQQVpfzKGxONbr4g6KzXR+yMv2oaQA8fjyhBcGSVC4lRbrq9AQCB"}],"nonce":"NGqoiA9FKE/6w4mY","ciphertext":"CEoCLc6KvvNzaztnRiiUtAbKkOOcnkyPzVXRFqeDYJDTIZX1rmwkxqpw8IwTWIk66Cd3n+HAmEDcPBy6V+TG/l7C7ummc/Lqt4uQa10H4Ap+fpIEOY1h96pTS+KTASQKfkEId33KaWOkL+Ej1V2295UFdJGFn4/NMqp60vADwoX7cbsoySP7SrU5aLF6Xemvhx7iel76vP7yBu5YlALeMX5roXtPWf9aJMsnSl/M0AcMjbwt7SH/42eP0pOW8AaM54nsuJnUx4W4Hq6HlcId7GeQLl8mQDpjkUdYtoZiRSd6owu9enhKZ6UziZFBMOfAh8jjcwevtHRdgypAbcOoBHgoxVQkOKAh/LXquEMyIgbEHnQ="};
 const byId = id => document.getElementById(id);
 function decode(value){
   const out=new Uint8Array((value.length/4)*3-(value.endsWith("==")?2:value.endsWith("=")?1:0));
