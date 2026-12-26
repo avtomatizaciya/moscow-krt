@@ -55,13 +55,13 @@
   </form>
 </main>
 <section id="workspace" hidden>
-  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="desk" type="button">Реестр</button><button class="tab" data-page="map" type="button">Карта</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button><button class="tab" data-page="team" type="button">Оргштаб</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 26.12 17:24</span><button id="lock" type="button" title="Закрыть доступ на устройстве">Закрыть доступ</button></div>
+  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="desk" type="button">Реестр</button><button class="tab" data-page="map" type="button">Карта</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button><button class="tab" data-page="team" type="button">Оргштаб</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 27.12 00:28</span><button id="lock" type="button" title="Закрыть доступ на устройстве">Закрыть доступ</button></div>
   <div id="waitView" role="status" hidden style="position:absolute;inset:30% 5% auto;text-align:center;padding:16px;background:white;border-radius:12px;z-index:3"><span id="waitText"></span> <button type="button" id="retryView">Повторить</button></div>
   <iframe id="view" title="Карта КРТ Москвы" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </section>
 <script>
 "use strict";
-const envelope = {"iterations":600000,"slots":[{"salt":"xG/1novQ3+BfcjtBHfjpyQ==","nonce":"FPQi7oT41kQLgiGK","wrapped":"y7JSrdu5dvNTaxBfZmlKRlAiUmCUGJzx4MwZDruswcsaIDUGE9gcbHebwe5a11Ky"},{"salt":"PPCwpVj2ka64l4XFSdHllg==","nonce":"xpAgAWgWGX/NMoB6","wrapped":"o/VKkCYN31tD+RTVQJOJMwPziqrIsBdSLA0XQkrWwOP2a8n4UTmqC0+HuPq4CNcx"}],"nonce":"Z0hm2VqAETDz2lvB","ciphertext":"Htne8yCG/9zieYYtLLpeubcb9PJV6o/j+ciX9RhWTngciImmWRln9Nn0jn9BcGSuchn9NUk1tblkEPiur4/pmQnSUkhDyFRW4w9BnYJ+xAmjqQY0FvCVLXuxgnGjDpTk1mQmQwGffwsrVbiLTFEZwmh4nE6YgQrTbqcIoFT0w58YV6OPEjoUkHG1+t67rr+yLCRSh82iLKFyMdMY95x2PZMlMNfGxQcrjy7WRNY5KMae8OAH1/kVUN1svg/jG2H1b/+0223G5nMQazgOzR+U5gmKZU2Ts1jfz4rcgGpDnyzHoE5qtGlIHThoadBaxniy3RDlHt8Jr0kicelhDlzO7NoPlxbFMZyjV9H6WOiOu953AtPDC8zp81RCUIc4+pdQaPhO8Wohq50LRe5Ov0yPz4o="};
+const envelope = {"iterations":600000,"slots":[{"salt":"HIH7POaj8qdCQ5g+NMzx8A==","nonce":"iqQwIyRGdEu51zxO","wrapped":"iMJ2ebB+I9EiGTA2E8OXDItBLxI5dAzgVrLgKPHAYIQXY/gOZVcFvIK7AVcqUDbh"},{"salt":"RYqm1fVolle5cjxMjECkRA==","nonce":"qifB4ahYFJB5PjMx","wrapped":"s0ht0bFxCBJKZ/pTK42bq4A8TnFDjjCnWQRi5Z96aoar/oFwZLBrC9g0LxjXj1D4"}],"nonce":"z2M402M9vyUucXU1","ciphertext":"M2P0qAanRobr2XidfyPgDa9e8MyjCt7EOwQc7lEa/rtVRsnYX4ca+NaX1dsykQKFfYIzvNKlZk2Ry3Bg+k616ywgmVGxoJvIHDfSL2rNlYiNNc020pNJNIm9OqjdQ1++CUHkrvRyFoAtAy4dxxtSuokiRXY9vCuotlmmVsTOspTbxeFelko9dVDdguNGKEj/kBEqSKWsk8qwdZJK/6cvy1p5wFRssy8hvL4HgPpD/xUemZ/1ldRAI5eowvRFRXWiKAPiW6RStqR1xwRs7zln5N6HFI9c8EX/9tyaY53f4EERGT/+F0SzN87mzTvvQhWxMoNGmdT3o83lcWM6aakL6gmi0L2tRAZ1BbAWZ+2WWY0FSJikfxMVZttUGjBJJ2STBnxGdqz2faIaBE0AiGB9UUO+XxU="};
 const byId = id => document.getElementById(id);
 function decode(value){
   const out=new Uint8Array((value.length/4)*3-(value.endsWith("==")?2:value.endsWith("=")?1:0));
@@ -105,7 +105,9 @@ async function saveLocal(value){
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const body=new TextEncoder().encode(JSON.stringify(value));
   const bytes=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:protectedTag},key,body));
-  if(rev===saveVersion&&sessionKey===key)localStorage.setItem(storageId,JSON.stringify({iv:[...iv],bytes:[...bytes]}));
+  if(rev!==saveVersion||sessionKey!==key)return false;
+  localStorage.setItem(storageId,JSON.stringify({iv:[...iv],bytes:[...bytes]}));
+  return true;
 }
 async function readLocal(key){
   try{
@@ -311,7 +313,9 @@ window.addEventListener("message", event => {
   }
   if(liveDesk&&event.data?.krtSaved){
     savedRows=event.data.krtSaved;
-    saveLocal(savedRows).catch(()=>event.source.postMessage({krtWarning:"Браузер не сохранил список. Выгрузите CSV."},"*"));
+    saveLocal(savedRows).then(written=>{
+      if(written&&event.data.marketNote)event.source.postMessage({marketStored:true},"*");
+    }).catch(()=>event.source.postMessage({krtWarning:"Браузер не сохранил изменения. Скопируйте заметку до закрытия страницы."},"*"));
     return;
   }
   if(liveDesk&&event.data==="krt:archive"){
