@@ -55,13 +55,13 @@
   </form>
 </main>
 <section id="workspace" hidden>
-  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="desk" type="button">Реестр</button><button class="tab" data-page="map" type="button">Карта</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button><button class="tab" data-page="team" type="button">Оргштаб</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 26.12 16:21</span><button id="lock" type="button" title="Закрыть доступ на устройстве">Закрыть доступ</button></div>
+  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="desk" type="button">Реестр</button><button class="tab" data-page="map" type="button">Карта</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button><button class="tab" data-page="team" type="button">Оргштаб</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 26.12 16:52</span><button id="lock" type="button" title="Закрыть доступ на устройстве">Закрыть доступ</button></div>
   <div id="waitView" role="status" hidden style="position:absolute;inset:30% 5% auto;text-align:center;padding:16px;background:white;border-radius:12px;z-index:3"><span id="waitText"></span> <button type="button" id="retryView">Повторить</button></div>
   <iframe id="view" title="Карта КРТ Москвы" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </section>
 <script>
 "use strict";
-const envelope = {"iterations":600000,"slots":[{"salt":"x3H9eLMepL3b9BwRZx8k9g==","nonce":"OB+Gd8X7+jfc14DT","wrapped":"fv7N+dN2dVFvVE1qSF4U2DsEwei7yCXiVisZfUBV/ntb6E6O8o7phGTPJpK/1srp"},{"salt":"S5UPaOEfKH4/+zTk5/tefA==","nonce":"QKIOOu250RsbKGny","wrapped":"56Ia55TGPwNQm1Zj1NOACI3Xv7hqzeVXwU/qzGShfmHkYz6roeNtNg0OSRmp/KEX"}],"nonce":"UwsIWI5hofbHTnva","ciphertext":"XkPSOnbBbRQJzqHGIxhAd5tx7GUS84Iz6ZD0Sk4SH+wdXCh/1U1BYISW652ZNPkoD5IN9F3h4fmL1cJJNQYZDg+M9rGkI1OaWm4x/G6f6hLPt/XpSUWKoWFhFBjEnz3gXcFzF4dDjTAejhzcqNHfkecwOcO1zLeIyyIN9EeT3zf+mAQhWwNrTUvtPzUbNFkB83MpJZ5LmBVsCYatfGvAGhzzDd7oIqmZjxkvwjm6bcSPExbTjdVWhId27PwoC30svUgQcQbr6SaxzO7LXBqLdHV5wsUgSnlgD9JSbw8duYAXuy2ngvuhN+lQQAPelR4/p36IN/4KsAO+dpvqFX8+9aT5lKqf40XVEH8AYxlIoqZynRZD2nw7YGe2aslm6Bp4PyHKtKRaQ9XLsHU0MvdctA2i"};
+const envelope = {"iterations":600000,"slots":[{"salt":"ZYUoUriWBUGY88y7dfPyhw==","nonce":"LGTpBxfyyf1ufyZG","wrapped":"iXx5DW5ayVtlWlxtkQZRJkd0oYK5srqWfX7I+p2UAW2GhDAEggV8vwaDvkzHwgWG"},{"salt":"Llgm/XsafYZTtgXzK70R5w==","nonce":"jOxhWNCQ9zDqI5i+","wrapped":"SBgxUGZ+GCd7HyLvpgbyqhlNesUoBk/orVxXtEz4bMiqFc2MpSoPijEYK+pHGo6y"}],"nonce":"xw9flAqNzZFGurfg","ciphertext":"TitnJJCLORbGlYZVXWe2lrWAiKHRGW84TLqVzP4odrFd9ELRmG7Cj3b0Ekh/r10/c19JJLTzdQBW5Jt3s0voC1STNOMIOzwCctEBBsGb6NS5Xt1GdETxPIg4RWdCd1fdOIYgFjFXYNkKywgSkGUg55ykj1RYFdO34rLse9fBZBEWGQmBbIPvHz8W0+A4oft4+rGXyahfY8Qhg/vSLhLRAvjg5A1jbqq+wYn+wJO00bS+pDaSbVVRjummwILN1+tiVNOgPAV0wttbzfzMUzHX+vGJ1FDErl9ecgFiqXXL0IctQBkI7L2IbNg9LUCzMHC8Tgoifb5N2IWBUwg9CUEiAolJZ/mIlUqHKuTxgTMD6kTsaVlP+jHj8xxFDyqFDRDGNh0uHcvsG8wEVnzlpaKGvxxdw/Y="};
 const byId = id => document.getElementById(id);
 function decode(value){
   const out=new Uint8Array((value.length/4)*3-(value.endsWith("==")?2:value.endsWith("=")?1:0));
@@ -97,7 +97,7 @@ const Keep = {
   del(name) { try { localStorage.removeItem(name); } catch (error) {} try { sessionStorage.removeItem(name); } catch (error) {} }
 };
 
-let deskState=null, savedRows={}, pendingKn="", pendingSet="", pendingSignal="", liveDesk=false, saveVersion=0, stale=false;
+let deskState=null, savedRows={}, pendingRoute=null, liveDesk=false, saveVersion=0, stale=false;
 const storageId="krt-picked-v1";
 const protectedTag=new TextEncoder().encode("krt-private-picks-v1");
 async function saveLocal(value){
@@ -123,17 +123,44 @@ function setActive(page){
   }
 }
 function initDesk(mode,initial=false){
+  const route=pendingRoute;
+  pendingRoute=null;
   byId("view").contentWindow.postMessage({deskInit:{mode,base:location.origin+location.pathname,
-    kn:pendingKn,set:pendingSet,signal:pendingSignal,state:initial?deskState:null,saved:savedRows}},"*");
-  pendingKn="";pendingSet="";pendingSignal="";
+    route,back:route!==null,state:initial&&route===null?deskState:null,saved:savedRows}},"*");
 }
+// В истории браузера хранится только случайный номер. Условия и поиск живут в памяти вкладки.
 const backStates=new Map();
+let appliedHash=location.hash;
+function cacheView(state,mode="desk"){
+  if(location.hash!==appliedHash)return;
+  let tag=history.state?.krtView;
+  if(!tag||!backStates.has(tag)){
+    tag=crypto.randomUUID();
+    history.replaceState({krtView:tag},"");
+  }
+  backStates.set(tag,{state,mode});
+  if(backStates.size>50)backStates.delete(backStates.keys().next().value);
+}
+function routeFromHash(fallback="desk"){
+  appliedHash=location.hash;
+  const hash=location.hash.slice(1), wanted=hash||fallback;
+  const page=["dossier","winners","objects","team","map","desk"].includes(wanted)?wanted:"desk";
+  pendingRoute=page==="desk"||page==="map"?hash:null;
+  if(pendingRoute!==null)deskState=null;
+  show(page);
+}
 addEventListener("popstate",ev=>{
   if(!pages)return;
-  if(liveDesk&&backStates.has(ev.state?.krtView)){
-    setActive("desk");
-    byId("view").contentWindow.postMessage({deskInit:{back:true,mode:"desk",state:backStates.get(ev.state.krtView),saved:savedRows}},"*");
-  }
+  const old=backStates.get(ev.state?.krtView);
+  if(!old)return;
+  appliedHash=location.hash;
+  pendingRoute=null;deskState=old.state;
+  if(!liveDesk){show(old.mode);return;}
+  setActive(old.mode);
+  byId("view").contentWindow.postMessage({deskInit:{back:true,mode:old.mode,state:old.state,saved:savedRows}},"*");
+});
+addEventListener("hashchange",()=>{
+  if(pages&&sessionKey&&location.hash!==appliedHash)routeFromHash();
 });
 let winUrl=null, waitTimer, currentTab="winners", sessionKey=null, request=null;
 async function tabStream(tab){
@@ -183,7 +210,7 @@ byId("retryView").onclick=()=>{
  if(!stale)return show(currentTab);
  const url=new URL(location.href);
  url.searchParams.set("v",Date.now());
- if(!pendingKn&&!pendingSet&&!pendingSignal)url.hash=currentTab;
+ if(!pendingRoute)url.hash=currentTab;
  location.replace(url.href);
 };
 async function show(page) {
@@ -272,15 +299,13 @@ window.addEventListener("message", event => {
     return;
   }
   if(liveDesk&&event.data?.krtRemember){
-    const tag=crypto.randomUUID();
-    history.replaceState({krtView:tag},"","");
-    backStates.set(tag,event.data.previous||deskState);
-    if(backStates.size>50)backStates.delete(backStates.keys().next().value);
-    history.pushState({},"","");
+    cacheView(event.data.previous||deskState);
+    history.pushState({},"");
     return;
   }
   if(liveDesk&&event.data?.krtState&&["desk","map"].includes(event.data.krtMode)){
     deskState=event.data.krtState;
+    cacheView(deskState,event.data.krtMode);
     if(currentTab!==event.data.krtMode)setActive(event.data.krtMode);
     return;
   }
@@ -329,14 +354,7 @@ async function openWithKey(rawKey) {
   savedRows=await readLocal(key);
   byId("login").hidden = true;
   byId("workspace").hidden = false;
-  let saved = "";
-  saved = Keep.get("krt-page") || "";
-  const hash=location.hash.slice(1);
-  pendingKn=new URLSearchParams(hash).get("kn")||"";
-  pendingSet=new URLSearchParams(hash).get("set")||"";
-  pendingSignal=new URLSearchParams(hash).get("signal")||"";
-  const wanted=hash||saved;
-  show(["dossier","winners","objects","team","map","desk"].includes(wanted)?wanted:"desk");
+  routeFromHash(Keep.get("krt-page")||"desk");
 }
 
 (async () => {
@@ -393,7 +411,7 @@ byId("unlock").addEventListener("submit", async event => {
 byId("lock").addEventListener("click", () => {
   Keep.del("krt-key"); Keep.del("krt-page");
   pages = null; photosPromise = null;
-  liveDesk=false;deskState=null;savedRows={};pendingKn="";pendingSet="";pendingSignal="";backStates.clear();
+  liveDesk=false;deskState=null;savedRows={};pendingRoute=null;backStates.clear();
   sessionKey=null;
   ++pageVersion;
   releaseView();
