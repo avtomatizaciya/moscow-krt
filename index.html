@@ -55,13 +55,13 @@
   </form>
 </main>
 <section id="workspace" hidden>
-  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="desk" type="button">Реестр</button><button class="tab" data-page="map" type="button">Карта</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button><button class="tab" data-page="team" type="button">Оргштаб</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 27.12 08:05</span><button id="lock" type="button" title="Закрыть доступ на устройстве">Закрыть доступ</button></div>
+  <div id="toolbar"><nav id="tabs"><button class="tab" data-page="desk" type="button">Реестр</button><button class="tab" data-page="map" type="button">Карта</button><button class="tab" data-page="winners" type="button">Победители торгов</button><button class="tab" data-page="objects" type="button">Объекты</button><button class="tab" data-page="team" type="button">Оргштаб</button></nav><span id="ver" style="margin-right:.6rem;color:#6b7c93;font-size:.78rem">сборка 27.12 10:13</span><button id="lock" type="button" title="Закрыть доступ на устройстве">Закрыть доступ</button></div>
   <div id="waitView" role="status" hidden style="position:absolute;inset:30% 5% auto;text-align:center;padding:16px;background:white;border-radius:12px;z-index:3"><span id="waitText"></span> <button type="button" id="retryView">Повторить</button></div>
   <iframe id="view" title="Карта КРТ Москвы" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
 </section>
 <script>
 "use strict";
-const envelope = {"iterations":600000,"slots":[{"salt":"K7giB1LrzS461XtqT5FjKg==","nonce":"NogeVGbaLs1PLF+5","wrapped":"clphnSsfY1UxlC2TEp2i8Htz06NmBGgVYUJsKiqO3+f+MqpCPk2frWYuzI2F48uu"},{"salt":"cTyYLLb9ccneI1g4dgTaVg==","nonce":"HJ+Rj/LWUx1oDSM2","wrapped":"TTYOkKEbwfTG/aSgTyCuyGhOls/M9Jr6p8Y3G49h5UC1d1NRJOhOibE7AWoQa5Mt"}],"nonce":"AX/5acsTJcJ8qAx8","ciphertext":"xvM8jRICh8z8tgJlZiwMCJuD+qHIOcaiRDpKl6MuEyq7r6SVNqnM7IbGhzzQSEQzkZCDDJvvaDjw7Gei2SDljW2riWkmPTOzxh5zK+8Fw7bO4z/VO67Rtd16necWpn8jq+f8Hl06suZAoXdxuXycgFYnRNzioMcEPCEXYpGWhJyv491sgcIMKSj0GSRUz1xSOAIMpa8WJXOfgJJPVPEluqCD9cqTu9W92aiEsoaMlwSGsalgwQKXxq4XsyNWWAoPqgimZGlK12jMMjXpzl4WRDeA/MDdXG5XGaXxER4MRYSkgzynOs8bjGLlPe7jJWxKHN8k1MeogxpsY1+5Hw1cJdpkjpHUpRgFm9Ux8pNFFcbobsz0NYlFjUOTENxxFxREMiEX/1k3Ds3ED7z8ZPjVvTZgGh6nYgc="};
+const envelope = {"iterations":600000,"slots":[{"salt":"6C/F2r+8iYo9sSWVFxUthA==","nonce":"Z0+QjKRLlzvFpua6","wrapped":"s5AvgzFOpbcWMc2SUZZqjkoPlRY0qNCsIEnE5gM9/hIhSPpAbVi80+OeMcalh7DV"},{"salt":"altNQRRa+9WNPaW5w1dH9A==","nonce":"+Cg0GUNMLZeJ7Ll3","wrapped":"YZp1ldRLQr4UyLxz3CwfqI6FA9FsZrxlsu4gPQ1YkIkAYNeydUvpuulU9FY+jTzJ"}],"nonce":"vcZRrXXOl0lUz+DL","ciphertext":"aqOA72T31QGSGhcA4yG2jSBddgr5LptLWyjCLpGvwLMVEP0/f+r4PljWFYVnajHZ06Qczt2YQ5/fKf1OU85AwpSw55YGyh9nwZhDeowjinRxIPhHNp0QnZxOTvcgOsHbyPISxDCYgczquUJ6J+z/m0rc2UQrK3R3BkdaPhphZ0X67WWKN4yKYDQoulpAXSWynnfeTo/6LnpRIYBQTjk09ooO55+kBGua7c7ar4StH3iFSTCg2nigV/Td9gY5c0jdpe2Qd7rbigDB/IYLml1hyW2jScXf8xR8QZu+wrtiTHWSQUbxn34hOn9AzoSGA+52KAS6VOYF3uMxWf2xktBCA8zCgdwzQ7LiXBAh0ThUz02oIfuFnbf8bKChPjVAOfI+eSJjmm1YcmBZzT9Wi/Y0NBavkFCP+Q=="};
 const byId = id => document.getElementById(id);
 function decode(value){
   const out=new Uint8Array((value.length/4)*3-(value.endsWith("==")?2:value.endsWith("=")?1:0));
@@ -146,10 +146,11 @@ function cacheView(state,mode="desk"){
 function routeFromHash(fallback="desk"){
   appliedHash=location.hash;
   const hash=location.hash.slice(1), wanted=hash||fallback;
-  const page=["dossier","winners","objects","team","map","desk"].includes(wanted)?wanted:"desk";
+  const objectRoute=/^objects=([1-9]\d{0,6})$/.exec(wanted);
+  const page=objectRoute||wanted==="objects=checks"?"objects":(["dossier","winners","objects","team","map","desk"].includes(wanted)?wanted:"desk");
   pendingRoute=page==="desk"||page==="map"?hash:null;
   if(pendingRoute!==null)deskState=null;
-  show(page);
+  show(page, wanted==="objects=checks"?"checks":objectRoute?.[1]);
 }
 addEventListener("popstate",ev=>{
   if(!pages)return;
@@ -215,7 +216,7 @@ byId("retryView").onclick=()=>{
  if(!pendingRoute)url.hash=currentTab;
  location.replace(url.href);
 };
-async function show(page) {
+async function show(page, objectId) {
   if(liveDesk && (page==="desk"||page==="map")){
     setActive(page);initDesk(page);return;
   }
@@ -255,7 +256,8 @@ async function show(page) {
       const blob=page==='winners'?new Blob([body,winnerTileBridge],{type:body.type}):body;
       if(version!==pageVersion||!pages)return;
       winUrl=URL.createObjectURL(blob);
-      frame.src=winUrl;
+      const detail=objectId==="checks"?"#view=checks":objectId?"#o="+objectId+"&tab="+encodeURIComponent("До сделки"):"";
+      frame.src=winUrl+(page==="objects"?detail:"");
     } catch(e){if(version===pageVersion)retryMessage(e)}
     return;
   }
